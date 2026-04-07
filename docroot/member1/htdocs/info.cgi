@@ -1,0 +1,17 @@
+#!/bin/sh
+MEMBER="member1"
+echo "Content-Type: text/plain; charset=UTF-8"
+echo "X-Served-By: ${MEMBER}"
+echo ""
+echo "===== ${MEMBER} ====="
+echo "Time   : $(date '+%Y-%m-%d %H:%M:%S %Z')"
+echo "Method : ${REQUEST_METHOD}"
+echo "URI    : ${REQUEST_URI}"
+echo "Remote : ${REMOTE_ADDR}"
+echo ""
+echo "----- Request Headers -----"
+env | grep '^HTTP_' | sort | sed 's/^HTTP_//; s/=/: /'
+echo ""
+echo "----- Response Headers (set by this script) -----"
+echo "Content-Type: text/plain; charset=UTF-8"
+echo "X-Served-By: ${MEMBER}"

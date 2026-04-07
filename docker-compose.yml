@@ -1,0 +1,37 @@
+services:
+  balancer:
+    build: .
+    image: httpd
+    container_name: balancer
+    ports:
+      - "8080:80"
+    environment:
+      TZ: "Asia/Tokyo"
+    restart: always
+    volumes:
+      - "./docroot/balancer/htdocs:/usr/local/apache2/htdocs:rw"
+      - "./docroot/balancer/conf:/usr/local/apache2/conf:rw"
+  member1:
+    build: .
+    image: httpd
+    container_name: member1
+    ports:
+      - "8081:80"
+    environment:
+      TZ: "Asia/Tokyo"
+    restart: always
+    volumes:
+      - "./docroot/member1/htdocs:/usr/local/apache2/htdocs:rw"
+      - "./docroot/member1/conf:/usr/local/apache2/conf:rw"
+  member2:
+    build: .
+    image: httpd
+    container_name: member2
+    ports:
+      - "8082:80"
+    environment:
+      TZ: "Asia/Tokyo"
+    restart: always
+    volumes:
+      - "./docroot/member2/htdocs:/usr/local/apache2/htdocs:rw"
+      - "./docroot/member2/conf:/usr/local/apache2/conf:rw"
