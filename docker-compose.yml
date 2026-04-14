@@ -1,7 +1,6 @@
 services:
   balancer:
-    build: .
-    image: httpd
+    image: httpd:latest
     container_name: balancer
     ports:
       - "8080:80"
@@ -12,8 +11,7 @@ services:
       - "./docroot/balancer/htdocs:/usr/local/apache2/htdocs:rw"
       - "./docroot/balancer/conf:/usr/local/apache2/conf:rw"
   member1:
-    build: .
-    image: httpd
+    image: httpd:latest
     container_name: member1
     ports:
       - "8081:80"
@@ -24,8 +22,7 @@ services:
       - "./docroot/member1/htdocs:/usr/local/apache2/htdocs:rw"
       - "./docroot/member1/conf:/usr/local/apache2/conf:rw"
   member2:
-    build: .
-    image: httpd
+    image: httpd:latest
     container_name: member2
     ports:
       - "8082:80"
