@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>httpd_work</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em; line-height: 1.6; color: #24292e; }
+h1, h2, h3 { border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; }
+code { background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 3px; font-size: 85%; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow-x: auto; }
+pre code { background: transparent; padding: 0; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #dfe2e5; padding: 6px 13px; }
+th { background: #f6f8fa; }
+tr:nth-child(2n) { background: #f6f8fa; }
+a { color: #0366d6; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mermaid { text-align: center; margin: 1em 0; }
+</style>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: 'default' });
+</script>
+</head>
+<body>
+<h1 id="httpd_work">httpd_work</h1>
+<p>Apache httpd (mod_proxy_balancer) によるロードバランサ構成の検証環境。バックエンド停止・復旧時のクライアントへの影響を観察するための構成と、リクエスト監視スクリプトを含みます。</p>
+<h2 id="_1">構成</h2>
+<div class="mermaid">
+flowchart TD
+    client[client]
+    balancer["balancer<br/>(localhost:8080)"]
+    member1["member1<br/>(localhost:8081)"]
+    member2["member2<br/>(localhost:8082)"]
+
+    client --> balancer
+    balancer -->|mod_proxy_balancer| member1
+    balancer -->|mod_proxy_balancer| member2
+
+</div>
+
+<table>
+<thead>
+<tr>
+<th>サービス</th>
+<th>ポート</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>balancer</td>
+<td>8080</td>
+<td>mod_proxy_balancer でリバースプロキシ</td>
+</tr>
+<tr>
+<td>member1</td>
+<td>8081</td>
+<td>バックエンド #1</td>
+</tr>
+<tr>
+<td>member2</td>
+<td>8082</td>
+<td>バックエンド #2</td>
+</tr>
+</tbody>
+</table>
+<p>いずれも <code>httpd:latest</code> イメージを使用し、<code>docroot/&lt;service&gt;/conf/httpd.conf</code> と <code>docroot/&lt;service&gt;/htdocs/</code> をボリュームマウント。</p>
+<h2 id="_2">起動・停止</h2>
+<pre><code class="language-bash">docker compose up -d              # 起動
+docker compose ps                 # 状態確認
+docker compose stop member1       # member1 のみ停止 (検証用)
+docker compose start member1      # 復旧
+docker compose down               # 全停止 + 削除
+</code></pre>
+<h2 id="_3">エンドポイント</h2>
+<ul>
+<li><code>http://localhost:8080/</code> — バランサ経由。<code>DirectoryIndex info.cgi index.html</code> で <a href="docroot/member1/htdocs/info.cgi"><code>info.cgi</code></a> が実行され、どのメンバーから応答が返ったかを <code>X-Served-By</code> ヘッダと本文で示す</li>
+<li><code>http://localhost:8081/</code> — member1 直叩き</li>
+<li><code>http://localhost:8082/</code> — member2 直叩き</li>
+</ul>
+<h2 id="_4">バランサ設定のポイント</h2>
+<p><a href="docroot/balancer/conf/httpd.conf"><code>docroot/balancer/conf/httpd.conf</code></a> の主な設定:</p>
+<ul>
+<li><code>ProxyHCExpr ok2xx {%{REQUEST_STATUS} =~ /^[23]/}</code> — 2xx/3xx のみ healthy 扱い</li>
+<li><code>BalancerMember ... hcmethod=GET hcuri=/ hcinterval=2 hcpasses=1 hcfails=1</code> — 2秒間隔のヘルスチェック、1回失敗で unhealthy、1回成功で復帰</li>
+<li><code>ProxySet lbmethod=byrequests failonstatus=500,502,503,504 failontimeout=On</code> — 5xx やタイムアウトで当該メンバーを error 状態に</li>
+</ul>
+<h3 id="mod_proxy_hcheck"><code>mod_proxy_hcheck</code> を有効にするパターン / 無効にするパターン</h3>
+<p>本リポジトリの balancer 設定では <a href="https://httpd.apache.org/docs/2.4/mod/mod_proxy_hcheck.html"><code>mod_proxy_hcheck</code></a> (および前提となる <code>mod_watchdog</code>) を <code>LoadModule</code> で有効化しており、<code>BalancerMember</code> の <code>hcmethod</code> / <code>hcuri</code> / <code>hcinterval</code> / <code>hcpasses</code> / <code>hcfails</code> / <code>hcexpr</code> が機能します。これを外したときに挙動がどう変わるかをまとめます。</p>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>hcheck <strong>あり</strong> (現状)</th>
+<th>hcheck <strong>なし</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ヘルスチェックの駆動</td>
+<td><code>mod_watchdog</code> が <strong>バックグラウンドで定期的に</strong> (<code>hcinterval=2</code> なら 2 秒ごと) ヘルスチェックリクエストを投げる</td>
+<td>バックグラウンド監視は一切無し</td>
+</tr>
+<tr>
+<td>異常検知のタイミング</td>
+<td>次のクライアントリクエスト到来前に既に unhealthy を検知できる</td>
+<td><strong>クライアントリクエストが来て初めて</strong> 失敗し、<code>failonstatus</code> / <code>failontimeout</code> によって error 状態になる</td>
+</tr>
+<tr>
+<td>ユーザーから見た初回失敗</td>
+<td>理想的には 0 回 (バックエンド停止が既に反映済)</td>
+<td>必ず最低 1 回の 5xx / タイムアウトをユーザーが踏む</td>
+</tr>
+<tr>
+<td>復旧検知</td>
+<td>バックグラウンドで <code>hcpasses</code> 回連続成功するまで待ち、その後自動で healthy に戻す</td>
+<td>error 状態のメンバーは <code>retry=&lt;秒&gt;</code> 経過後の次リクエストで再試行され、成功すれば復帰。<code>retry=0</code> なら毎回再試行</td>
+</tr>
+<tr>
+<td>ヘルスチェックで叩く URL</td>
+<td><code>hcuri=/</code> を明示指定可能。<code>hcexpr</code> で成功条件 (2xx/3xx 等) をカスタマイズ可</td>
+<td>実リクエストがそのままヘルスチェック兼用になる</td>
+</tr>
+<tr>
+<td>バックエンドへの余計なトラフィック</td>
+<td>定期ヘルスチェック分の GET が増える</td>
+<td>ゼロ (実リクエストのみ)</td>
+</tr>
+<tr>
+<td>必要モジュール</td>
+<td><code>mod_watchdog</code> + <code>mod_proxy_hcheck</code></td>
+<td>どちらも不要</td>
+</tr>
+<tr>
+<td>設定で無視される項目</td>
+<td>—</td>
+<td><code>BalancerMember</code> の <code>hc*</code> パラメータは全て無視される (書いてもエラーにはならない)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">切り替え方法</h4>
+<p><a href="docroot/balancer/conf/httpd.conf"><code>docroot/balancer/conf/httpd.conf</code></a> の該当 <code>LoadModule</code> 行をコメントアウトすれば無効化できます:</p>
+<pre><code class="language-apache"># LoadModule watchdog_module modules/mod_watchdog.so
+# LoadModule proxy_hcheck_module modules/mod_proxy_hcheck.so
+</code></pre>
+<h4 id="_6">観察の勘所</h4>
+<p><code>check_status.py</code> を回しつつ <code>docker compose stop member1</code> した瞬間の挙動を比較すると違いが分かりやすいです:</p>
+<ul>
+<li><strong>hcheck あり</strong>: 停止直後の 1〜2 秒で member1 が unhealthy になり、以降はユーザーリクエストが 1 本も失敗せず member2 へ流れる (理想ケース)</li>
+<li><strong>hcheck なし</strong>: 停止直後から <code>hcinterval</code> とは無関係に、クライアントから投げた最初の 1 本が <code>connectiontimeout=1</code> 分待たされた後にフェイルオーバー。<code>failonstatus</code> で error マークが付いてからは member2 に流れるが、<strong>最初の 1 発は必ず遅延するか 5xx を踏む</strong></li>
+</ul>
+<h2 id="check_statuspy">監視スクリプト: <code>check_status.py</code></h2>
+<p>バックエンドの停止・再起動中にクライアントがどのような応答を受けるかを連続観測するためのスクリプト。標準ライブラリのみ使用 (Python 3.9+)。</p>
+<h3 id="_7">使い方</h3>
+<pre><code class="language-bash">python3 check_status.py http://localhost:8080/ -i 1
+</code></pre>
+<h3 id="_8">オプション</h3>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>デフォルト</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td><code>http://localhost:8080/</code></td>
+<td>対象 URL</td>
+</tr>
+<tr>
+<td><code>-i, --interval</code></td>
+<td><code>1.0</code></td>
+<td>リクエスト発射間隔 (秒)</td>
+</tr>
+<tr>
+<td><code>-t, --timeout</code></td>
+<td><code>5.0</code></td>
+<td>1 リクエストのタイムアウト (秒)</td>
+</tr>
+<tr>
+<td><code>-w, --workers</code></td>
+<td><code>32</code></td>
+<td>最大同時 in-flight リクエスト数</td>
+</tr>
+<tr>
+<td><code>--header-every N</code></td>
+<td><code>30</code></td>
+<td>N 行ごとにヘッダを再表示 (<code>0</code> で無効)</td>
+</tr>
+<tr>
+<td><code>--color {auto,always,never}</code></td>
+<td><code>auto</code></td>
+<td>2xx/3xx=緑、それ以外=赤。異常時は <code>*</code> マーカも付与</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">出力例</h3>
+<pre><code>    #  SENT                        +s  RECV                        +s  STATUS  DURATION(s)  NOTE
+    1  2026-04-15 22:04:12.631   0.0s  2026-04-15 22:04:12.642   0.0s  200           0.011
+    2  2026-04-15 22:04:13.131   0.5s  2026-04-15 22:04:13.139   0.5s  200           0.008
+    3  2026-04-15 22:04:13.631   1.0s  2026-04-15 22:04:18.642   6.0s  500*          5.011  timeout
+</code></pre>
+<ul>
+<li><code>SENT / RECV</code> — リクエスト送信・応答受信のタイムスタンプ (ミリ秒)</li>
+<li><code>+s</code> — スクリプト起動からの経過秒</li>
+<li><code>STATUS</code> — HTTP ステータス。異常 (非 2xx/3xx または FAIL) の場合は <code>*</code> が付く</li>
+<li><code>DURATION(s)</code> — そのリクエスト 1 本の所要秒数</li>
+</ul>
+<p><code>ThreadPoolExecutor</code> で並列発射しているため、1 本のリクエストが待たされても他のリクエストは定間隔で送られ、「いま何本 in-flight か」を時系列で追える。Ctrl+C で終了時に総数・成功数・p50/p95/max レイテンシ・ステータス別内訳を表示。</p>
+<h3 id="_10">典型的な使い方</h3>
+<p>別ターミナルで監視を回しながら、バックエンドを落としてフェイルオーバー挙動を確認:</p>
+<pre><code class="language-bash"># ターミナル A
+python3 check_status.py http://localhost:8080/ -i 1
+
+# ターミナル B
+docker compose stop member1
+# しばらく観察
+docker compose start member1
+</code></pre>
+<h2 id="mod_cgid">既知の注意点: mod_cgid ソケット権限</h2>
+<p><code>info.cgi</code> は event MPM + mod_cgid で実行される。<code>cgid</code> デーモンは <code>User www-data</code> にドロップしてから UNIX ソケットを作成するため、デフォルトの <code>ScriptSock logs/cgisock</code> (root 所有ディレクトリ) では <strong>stop/start 後にソケットを再作成できず 503 が返り続ける</strong> 問題がある。</p>
+<p>本リポジトリでは各メンバーの <code>httpd.conf</code> で以下の設定を明示し回避:</p>
+<pre><code class="language-apache">&lt;IfModule cgid_module&gt;
+    ScriptSock /tmp/cgisock
+&lt;/IfModule&gt;
+</code></pre>
+<h2 id="_11">ディレクトリ構成</h2>
+<pre><code>.
+├── docker-compose.yml
+├── check_status.py
+└── docroot/
+    ├── balancer/
+    │   ├── conf/httpd.conf   # mod_proxy_balancer 設定
+    │   └── htdocs/
+    ├── member1/
+    │   ├── conf/httpd.conf
+    │   └── htdocs/
+    │       ├── index.html
+    │       └── info.cgi      # 応答元識別用 CGI
+    └── member2/
+        ├── conf/httpd.conf
+        └── htdocs/
+            ├── index.html
+            └── info.cgi
+</code></pre>
+</body>
+</html>
