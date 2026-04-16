@@ -17,6 +17,14 @@ def fmt_ts(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%d %H:%M:%S.") + f"{dt.microsecond // 1000:03d}"
 
 
+def fmt_time(dt: datetime) -> str:
+    return dt.strftime("%H:%M:%S.") + f"{dt.microsecond // 1000:03d}"
+
+
+def fmt_date(dt: datetime) -> str:
+    return dt.strftime("%Y-%m-%d")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Continuous HTTP status checker")
     ap.add_argument("url", nargs="?", default="http://localhost:8080/")
@@ -45,8 +53,8 @@ def main() -> None:
     print(f"Interval : {args.interval}s   Timeout: {args.timeout}s   Workers: {args.workers}")
     print(f"Start    : {fmt_ts(datetime.now())}")
     print("Press Ctrl+C to stop.")
-    header = (f"{'#':>5}  {'SENT':<23} {'+s':>6}  "
-              f"{'RECV':<23} {'+s':>6}  {'STATUS':<6}  {'DURATION(s)':>11}  NOTE")
+    header = (f"{'#':>5}  {'DATE':<10}  {'SENT':<12}  {'RECV':<12}  "
+              f"{'Diff(s)':>7}  {'Elapsed(s)':>10}  {'STATUS':<6}  NOTE")
     sep = "-" * len(header)
 
     def print_header() -> None:
@@ -78,7 +86,6 @@ def main() -> None:
             note = f"{err_name}: {e}"
         duration = time.monotonic() - t0
         recv_dt = datetime.now()
-        recv_elapsed = time.monotonic() - start_mono
 
         with results_lock:
             results.append((code, duration, err_name))
@@ -86,7 +93,7 @@ def main() -> None:
         is_ok = code is not None and 200 <= code < 400
         status_str = str(code) if code is not None else "FAIL"
         mark = " " if is_ok else "*"
-        status_field = f"{status_str}{mark}"
+        status_field = f"{status_str} {mark}"
         if use_color:
             color = GREEN if is_ok else RED
             status_field = f"{color}{status_field:<6}{RESET}"
@@ -94,9 +101,10 @@ def main() -> None:
             status_field = f"{status_field:<6}"
         with print_lock:
             nonlocal printed_lines
-            print(f"{req_id:>5}  {fmt_ts(sent_dt):<23} {sent_elapsed:>5.1f}s  "
-                  f"{fmt_ts(recv_dt):<23} {recv_elapsed:>5.1f}s  "
-                  f"{status_field}  {duration:>11.3f}  {note}",
+            print(f"{req_id:>5}  {fmt_date(sent_dt):<10}  "
+                  f"{fmt_time(sent_dt):<12}  {fmt_time(recv_dt):<12}  "
+                  f"{duration:>7.3f}  {sent_elapsed:>10.3f}  "
+                  f"{status_field}  {note}",
                   flush=True)
             printed_lines += 1
             if args.header_every > 0 and printed_lines % args.header_every == 0:
