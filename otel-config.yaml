@@ -1,0 +1,123 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  apache/balancer:
+    endpoint: http://balancer:80/server-status?auto
+    collection_interval: 15s
+
+  apache/member1:
+    endpoint: http://member1:80/server-status?auto
+    collection_interval: 15s
+
+  apache/member2:
+    endpoint: http://member2:80/server-status?auto
+    collection_interval: 15s
+
+processors:
+  batch:
+    timeout: 10s
+    send_batch_size: 512
+
+  transform/balancer:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["server_name"], "balancer")
+
+  transform/member1:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["server_name"], "member1")
+
+  transform/member2:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["server_name"], "member2")
+
+  resource/traces:
+    attributes:
+      - key: service.namespace
+        value: "httpd-work"
+        action: upsert
+
+  filter/traces:
+    traces:
+      span:
+        - 'attributes["http.target"] == "/server-status?auto"'
+        - 'attributes["url.path"] == "/server-status"'
+
+  probabilistic_sampler:
+    sampling_percentage: 5
+
+exporters:
+  awsxray:
+    region: ${env:AWS_REGION}
+
+  awsemf/balancer:
+    region: ${env:AWS_REGION}
+    namespace: "ECS/Apache"
+    log_group_name: "/ecs/httpd-work"
+    log_stream_name: "balancer"
+    dimension_rollup_option: "NoDimensionRollup"
+    metric_declarations:
+      - dimensions: [[server_name]]
+        metric_name_selectors:
+          - ".*"
+
+  awsemf/member1:
+    region: ${env:AWS_REGION}
+    namespace: "ECS/Apache"
+    log_group_name: "/ecs/httpd-work"
+    log_stream_name: "member1"
+    dimension_rollup_option: "NoDimensionRollup"
+    metric_declarations:
+      - dimensions: [[server_name]]
+        metric_name_selectors:
+          - ".*"
+
+  awsemf/member2:
+    region: ${env:AWS_REGION}
+    namespace: "ECS/Apache"
+    log_group_name: "/ecs/httpd-work"
+    log_stream_name: "member2"
+    dimension_rollup_option: "NoDimensionRollup"
+    metric_declarations:
+      - dimensions: [[server_name]]
+        metric_name_selectors:
+          - ".*"
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter/traces, probabilistic_sampler, batch, resource/traces]
+      exporters: [awsxray]
+
+    metrics/balancer:
+      receivers: [apache/balancer]
+      processors: [transform/balancer, batch]
+      exporters: [awsemf/balancer]
+
+    metrics/member1:
+      receivers: [apache/member1]
+      processors: [transform/member1, batch]
+      exporters: [awsemf/member1]
+
+    metrics/member2:
+      receivers: [apache/member2]
+      processors: [transform/member2, batch]
+      exporters: [awsemf/member2]
+
+  telemetry:
+    logs:
+      level: info
