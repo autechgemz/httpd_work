@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>README.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="httpd_work">httpd_work</h1>
+<p>Amazon Linux 2023 上の Apache httpd によるロードバランサ構成に、OpenTelemetry による分散トレーシングと CloudWatch メトリクス監視を組み込んだ検証環境。</p>
+<h2 id="アーキテクチャ">アーキテクチャ</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    client[client]
+    balancer["balancer<br/>(localhost:8080)<br/>Apache + mod_opentelemetry"]
+    member1["member1<br/>(localhost:8081)<br/>Apache + mod_opentelemetry"]
+    member2["member2<br/>(localhost:8082)<br/>Apache + mod_opentelemetry"]
+    otelcol["otelcol<br/>(otel-contrib)<br/>メトリクス収集 + AWS送信"]
+    cw["CloudWatch<br/>ECS/Apache namespace"]
+    xray["X-Ray<br/>トレースマップ"]
+
+    client --> balancer
+    balancer -->|mod_proxy_balancer| member1
+    balancer -->|mod_proxy_balancer| member2
+    balancer -.->|OTLP gRPC :4317| otelcol
+    member1 -.->|OTLP gRPC :4317| otelcol
+    member2 -.->|OTLP gRPC :4317| otelcol
+    otelcol -.->|server-status?auto| balancer
+    otelcol -.->|server-status?auto| member1
+    otelcol -.->|server-status?auto| member2
+    otelcol -->|EMF| cw
+    otelcol -->|PutTraceSegments| xray
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>サービス</th>
+<th>イメージ</th>
+<th>ポート</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>balancer</td>
+<td>Dockerfile (AL2023)</td>
+<td>8080</td>
+<td>mod_proxy_balancer でリバースプロキシ</td>
+</tr>
+<tr>
+<td>member1</td>
+<td>Dockerfile (AL2023)</td>
+<td>8081</td>
+<td>バックエンド #1 (CGI対応)</td>
+</tr>
+<tr>
+<td>member2</td>
+<td>Dockerfile (AL2023)</td>
+<td>8082</td>
+<td>バックエンド #2 (CGI対応)</td>
+</tr>
+<tr>
+<td>otelcol</td>
+<td>otel/opentelemetry-collector-contrib</td>
+<td>4317, 4318</td>
+<td>メトリクス収集・トレース中継・AWS送信</td>
+</tr>
+</tbody>
+</table>
+<h2 id="前提条件">前提条件</h2>
+<ul>
+<li>Docker / Docker Compose</li>
+<li>AWS CLI v2 (SSO ログイン済み)</li>
+<li>Python 3.9+ (<code>check_status.py</code> 用)</li>
+</ul>
+<h3 id="aws側に必要な権限">AWS側に必要な権限</h3>
+<p>otelcol コンテナが以下のAWSサービスにアクセスする:</p>
+<ul>
+<li><strong>CloudWatch Logs</strong> — <code>PutLogEvents</code>, <code>CreateLogGroup</code>, <code>CreateLogStream</code> (EMFメトリクス送信)</li>
+<li><strong>X-Ray</strong> — <code>PutTraceSegments</code> (トレース送信)</li>
+</ul>
+<p>IAMユーザー/ロールに <code>AmazonCloudWatchAgentServerPolicy</code> と <code>AWSXRayDaemonWriteAccess</code> を付与するか、同等のカスタムポリシーをアタッチする。</p>
+<h2 id="セットアップ">セットアップ</h2>
+<h3 id="1-aws-sso-ログイン">1. AWS SSO ログイン</h3>
+<pre class="hljs"><code><div>aws sso login --profile default
+</div></code></pre>
+<h3 id="2-起動">2. 起動</h3>
+<pre class="hljs"><code><div>./start.sh
+</div></code></pre>
+<p><code>start.sh</code> は SSO から一時クレデンシャルを取得し、環境変数として otelcol コンテナに渡して <code>docker compose up -d</code> を実行する。クレデンシャルの有効期限（通常1時間）が切れた場合は再度 <code>./start.sh</code> を実行する。</p>
+<h3 id="3-awsリージョンの変更">3. AWSリージョンの変更</h3>
+<p><code>docker-compose.yml</code> の <code>AWS_REGION</code> と <code>start.sh</code> の <code>--profile</code> を変更する。</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># docker-compose.yml</span>
+<span class="hljs-attr">AWS_REGION:</span> <span class="hljs-string">&quot;ap-northeast-1&quot;</span>  <span class="hljs-comment"># ← 変更</span>
+</div></code></pre>
+<h3 id="4-停止">4. 停止</h3>
+<pre class="hljs"><code><div>docker compose down
+</div></code></pre>
+<h2 id="エンドポイント">エンドポイント</h2>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://localhost:8080/</code></td>
+<td>バランサ経由。<code>info.cgi</code> が実行され、どのメンバーが応答したかを表示</td>
+</tr>
+<tr>
+<td><code>http://localhost:8081/</code></td>
+<td>member1 直接</td>
+</tr>
+<tr>
+<td><code>http://localhost:8082/</code></td>
+<td>member2 直接</td>
+</tr>
+<tr>
+<td><code>http://localhost:8080/balancer-manager</code></td>
+<td>バランサ管理画面 (ローカルネットワークのみ)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="監視機能の詳細">監視機能の詳細</h2>
+<h3 id="トレーシング-x-ray">トレーシング (X-Ray)</h3>
+<p>各 Apache コンテナに <code>mod_opentelemetry</code> を組み込み、リクエスト単位のトレースを自動生成する。</p>
+<ul>
+<li><strong>balancer → member の呼び出しチェーン</strong>がサービスマップに可視化される</li>
+<li><code>TRACEPARENT</code> ヘッダーが自動付与され、分散トレーシングが機能する</li>
+<li><code>/server-status</code> へのリクエストはフィルタで除外</li>
+<li>サンプリングレート 5% (コスト削減のため。<code>otel-config.yaml</code> の <code>sampling_percentage</code> で調整可能)</li>
+</ul>
+<p>X-Ray コンソールでの確認:</p>
+<ul>
+<li><strong>サービスマップ</strong>: X-Ray → サービスマップ → <code>apache-balancer</code>, <code>apache-member1</code>, <code>apache-member2</code> が別ノードで表示</li>
+<li><strong>トレース一覧</strong>: X-Ray → トレース → 時間範囲を直近に絞ると新しいデータのみ表示</li>
+</ul>
+<h3 id="メトリクス-cloudwatch">メトリクス (CloudWatch)</h3>
+<p>otelcol の Apache レシーバーが各コンテナの <code>/server-status?auto</code> を15秒間隔でスクレイプし、CloudWatch に送信する。</p>
+<p>CloudWatch コンソールでの確認:</p>
+<ul>
+<li><strong>カスタム名前空間</strong>: <code>ECS/Apache</code></li>
+<li><strong>ディメンション</strong>: <code>server_name</code> = <code>balancer</code> / <code>member1</code> / <code>member2</code></li>
+<li><strong>ログストリーム</strong>: <code>/ecs/httpd-work</code> 配下に <code>balancer</code>, <code>member1</code>, <code>member2</code> の3ストリーム</li>
+</ul>
+<p>主なメトリクス:</p>
+<table>
+<thead>
+<tr>
+<th>メトリクス</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apache.requests</code></td>
+<td>累計リクエスト数</td>
+</tr>
+<tr>
+<td><code>apache.traffic</code></td>
+<td>トラフィック量</td>
+</tr>
+<tr>
+<td><code>apache.workers</code></td>
+<td>ワーカー数 (busy/idle)</td>
+</tr>
+<tr>
+<td><code>apache.cpu.load</code></td>
+<td>Apache CPU負荷</td>
+</tr>
+<tr>
+<td><code>apache.cpu.time</code></td>
+<td>CPU使用時間</td>
+</tr>
+<tr>
+<td><code>apache.current_connections</code></td>
+<td>現在の接続数</td>
+</tr>
+<tr>
+<td><code>apache.scoreboard</code></td>
+<td>スコアボード状態</td>
+</tr>
+<tr>
+<td><code>apache.uptime</code></td>
+<td>稼働時間</td>
+</tr>
+<tr>
+<td><code>apache.load.1/5/15</code></td>
+<td>ロードアベレージ</td>
+</tr>
+</tbody>
+</table>
+<h3 id="コスト目安">コスト目安</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>概算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CloudWatch カスタムメトリクス (13種 × 3台)</td>
+<td>~$12/月</td>
+</tr>
+<tr>
+<td>CloudWatch Logs 取り込み (EMF)</td>
+<td>$0.01未満/月</td>
+</tr>
+<tr>
+<td>X-Ray トレース (5%サンプリング)</td>
+<td>トラフィック依存。1万req/日で ~$0.75/月</td>
+</tr>
+</tbody>
+</table>
+<h2 id="バランサ設定">バランサ設定</h2>
+<p><a href="docroot/balancer/conf.d/balancer.conf"><code>docroot/balancer/conf.d/balancer.conf</code></a> の主な設定:</p>
+<ul>
+<li><code>lbmethod=byrequests</code> — ラウンドロビン方式</li>
+<li><code>hcmethod=GET hcuri=/ hcinterval=2 hcpasses=1 hcfails=1</code> — 2秒間隔のヘルスチェック</li>
+<li><code>failonstatus=500,502,503,504 failontimeout=On</code> — 5xx/タイムアウトでフェイルオーバー</li>
+<li><code>ErrorDocument 500/502/503/504 /sorry.html</code> — 全メンバーダウン時にSorryページ表示</li>
+</ul>
+<h3 id="ヘルスチェック-mod_proxy_hcheck-の有無による差異">ヘルスチェック (mod_proxy_hcheck) の有無による差異</h3>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>hcheck あり (現状)</th>
+<th>hcheck なし</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>異常検知</td>
+<td>バックグラウンドで定期チェック、事前に検知</td>
+<td>クライアントリクエストが来て初めて検知</td>
+</tr>
+<tr>
+<td>ユーザー影響</td>
+<td>理想的には影響なし</td>
+<td>最低1回はエラーを踏む</td>
+</tr>
+<tr>
+<td>復旧検知</td>
+<td><code>hcpasses</code> 回成功で自動復帰</td>
+<td><code>retry</code> 経過後の次リクエストで再試行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="監視スクリプト-check_statuspy">監視スクリプト: check_status.py</h2>
+<p>バックエンド停止・復旧時のクライアント影響を連続観測するスクリプト。標準ライブラリのみ使用。</p>
+<pre class="hljs"><code><div>python3 check_status.py http://localhost:8080/ -i 1
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>デフォルト</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td><code>http://localhost:8080/</code></td>
+<td>対象 URL</td>
+</tr>
+<tr>
+<td><code>-i, --interval</code></td>
+<td><code>1.0</code></td>
+<td>リクエスト発射間隔 (秒)</td>
+</tr>
+<tr>
+<td><code>-t, --timeout</code></td>
+<td><code>5.0</code></td>
+<td>タイムアウト (秒)</td>
+</tr>
+<tr>
+<td><code>-w, --workers</code></td>
+<td><code>32</code></td>
+<td>最大同時リクエスト数</td>
+</tr>
+<tr>
+<td><code>--header-every N</code></td>
+<td><code>30</code></td>
+<td>N行ごとにヘッダ再表示</td>
+</tr>
+<tr>
+<td><code>--color</code></td>
+<td><code>auto</code></td>
+<td>色付け (auto/always/never)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="典型的な検証手順">典型的な検証手順</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># ターミナル A: 監視開始</span>
+python3 check_status.py http://localhost:8080/ -i 1
+
+<span class="hljs-comment"># ターミナル B: メンバー停止</span>
+docker compose stop member1
+<span class="hljs-comment"># → hcheck ありなら 2秒後に member2 のみに切り替わる</span>
+<span class="hljs-comment"># → 両方停止すると sorry.html が返る</span>
+
+docker compose start member1
+<span class="hljs-comment"># → hcheck ありなら自動復帰</span>
+</div></code></pre>
+<h2 id="otelcol-のアーキテクチャ選択">otelcol のアーキテクチャ選択</h2>
+<p>本構成では otelcol を1コンテナに集約しているが、ECS Fargate 本番環境ではペア型（サイドカー）も選択肢になる。</p>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>集約型 (現状)</th>
+<th>ペア型 (サイドカー)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>構成</td>
+<td>Apache×3 + otelcol×1</td>
+<td>Apache×3 + otelcol×3</td>
+</tr>
+<tr>
+<td>リソース</td>
+<td>otelcol 1プロセスで済む</td>
+<td>3倍のメモリ・CPU</td>
+</tr>
+<tr>
+<td>障害影響</td>
+<td>otelcol停止で全監視停止</td>
+<td>1台だけ影響</td>
+</tr>
+<tr>
+<td>スケール</td>
+<td>台数増でボトルネック</td>
+<td>台数に比例</td>
+</tr>
+<tr>
+<td>ECS Fargate</td>
+<td>サービス間通信が必要</td>
+<td>タスク内で完結</td>
+</tr>
+</tbody>
+</table>
+<p>ローカル開発では集約型がシンプル。ECS Fargate 本番ではタスク定義にサイドカーとして otelcol を追加するペア型が一般的。</p>
+<h2 id="新しいawsアカウントで検証する手順">新しいAWSアカウントで検証する手順</h2>
+<ol>
+<li>
+<p>AWS SSO (IAM Identity Center) を設定し、<code>AdministratorAccess</code> または前述の権限を持つロールを用意</p>
+</li>
+<li>
+<p><code>~/.aws/config</code> にプロファイルを追加:</p>
+<pre class="hljs"><code><div><span class="hljs-section">[default]</span>
+<span class="hljs-attr">sso_session</span> = my-sso
+<span class="hljs-attr">sso_account_id</span> = <span class="hljs-number">123456789012</span>
+<span class="hljs-attr">sso_role_name</span> = AdministratorAccess
+<span class="hljs-attr">region</span> = ap-northeast-<span class="hljs-number">1</span>
+
+<span class="hljs-section">[sso-session my-sso]</span>
+<span class="hljs-attr">sso_start_url</span> = https://my-org.awsapps.com/start/<span class="hljs-comment">#</span>
+<span class="hljs-attr">sso_region</span> = ap-northeast-<span class="hljs-number">1</span>
+<span class="hljs-attr">sso_registration_scopes</span> = sso:account:access
+</div></code></pre>
+</li>
+<li>
+<p>SSO ログイン:</p>
+<pre class="hljs"><code><div>aws sso login
+</div></code></pre>
+</li>
+<li>
+<p>リポジトリをクローンして起動:</p>
+<pre class="hljs"><code><div>git <span class="hljs-built_in">clone</span> &lt;repo-url&gt; &amp;&amp; <span class="hljs-built_in">cd</span> httpd_work
+./start.sh
+</div></code></pre>
+</li>
+<li>
+<p>動作確認:</p>
+<pre class="hljs"><code><div>curl http://localhost:8080/           <span class="hljs-comment"># バランサ経由でリクエスト</span>
+python3 check_status.py -i 1         <span class="hljs-comment"># 連続監視開始</span>
+</div></code></pre>
+</li>
+<li>
+<p>AWS コンソールで確認:</p>
+<ul>
+<li>CloudWatch → メトリクス → カスタム名前空間 → <code>ECS/Apache</code> → ディメンション <code>server_name</code> で絞り込み</li>
+<li>X-Ray → サービスマップ → <code>apache-balancer</code> / <code>apache-member1</code> / <code>apache-member2</code></li>
+<li>CloudWatch Logs → ロググループ <code>/ecs/httpd-work</code> → ストリーム <code>balancer</code> / <code>member1</code> / <code>member2</code></li>
+</ul>
+</li>
+</ol>
+<h2 id="ディレクトリ構成">ディレクトリ構成</h2>
+<pre class="hljs"><code><div>.
+├── Dockerfile              # AL2023 + httpd + mod_opentelemetry (全Apacheコンテナ共通)
+├── docker-compose.yml      # balancer, member1, member2, otelcol
+├── otel-config.yaml        # otelcol 設定 (レシーバー/プロセッサー/エクスポーター)
+├── start.sh                # AWS SSO クレデンシャル取得 + docker compose up
+├── check_status.py         # HTTP連続監視スクリプト
+└── docroot/
+    ├── balancer/
+    │   ├── htdocs/
+    │   │   └── sorry.html                  # 全メンバーダウン時のSorryページ
+    │   └── conf.d/
+    │       ├── balancer.conf               # プロキシ・バランシング・ヘルスチェック
+    │       ├── server-status.conf          # /server-status (メトリクス収集用)
+    │       └── opentelemetry_module.conf   # mod_opentelemetry (ServiceName: apache-balancer)
+    ├── member1/
+    │   ├── htdocs/
+    │   │   ├── index.html
+    │   │   └── info.cgi                    # リクエスト情報表示CGI
+    │   └── conf.d/
+    │       ├── member.conf                 # CGI有効化・DirectoryIndex
+    │       ├── server-status.conf
+    │       └── opentelemetry_module.conf   # ServiceName: apache-member1
+    └── member2/
+        ├── htdocs/
+        │   ├── index.html
+        │   └── info.cgi
+        └── conf.d/
+            ├── member.conf
+            ├── server-status.conf
+            └── opentelemetry_module.conf   # ServiceName: apache-member2
+</div></code></pre>
+
+</body>
+</html>
